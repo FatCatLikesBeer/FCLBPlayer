@@ -1,8 +1,9 @@
 "use strict";
 /**
- * Designed for Portability
+ * FCLBPlayer
+ * @param {string} playerID ID string of HTMLAudioElement
  */
-class AudioPlayer {
+export class FCLBPlayer {
   /**
    * @param {string} playerID
    */
@@ -12,7 +13,7 @@ class AudioPlayer {
     //////////////////////////////////////////////////////////////
     this.mainElement = /** @type {HTMLDivElement} */ (document.getElementById(playerID));
     this.audioElem = /** @type {HTMLAudioElement} */ (this.mainElement.querySelector("audio"));
-    this.audioElem.volume = 0.15;
+    this.audioElem.volume = 0.15; // Set low because my speakers are default loud
 
     this.currentTrack = this.audioElem.src;
     this.isPlaying = false;
@@ -82,7 +83,7 @@ class AudioPlayer {
 
 
     //////////////////////////////////////////////////////////////
-    //              Renter "Loop"
+    //              Render "Loop"
     //////////////////////////////////////////////////////////////
     this.audioElem.addEventListener("loadedmetadata", () => {
       this.duration.innerText = this.secondsToTimeString(this.audioElem.duration);
@@ -145,7 +146,8 @@ class AudioPlayer {
       .play()
       .then(() => {
         this.isPlaying = true;
-      }).catch((err) => {
+      })
+      .catch((err) => {
         // Stop play, strip data
         // Render state
         // Display/log error
@@ -226,23 +228,23 @@ class AudioPlayer {
 
   /**
    * Binds scrubber input to audio elements current time
-   * @param {Event} e
+   * @param {Event} event
    * @returns {void}
    */
-  handleScrub(e) {
-    if (e.type != "input") return;
-    const target = /** @type {HTMLInputElement} */ (e.target);
+  handleScrub(event) {
+    if (event.type != "input") return;
+    const target = /** @type {HTMLInputElement} */ (event.target);
     this.audioElem.currentTime = (parseFloat(target.value) * this.audioElem.duration);
   }
 
   /**
    * Binds vertical input to audio elements current volume
-   * @param {Event} e
+   * @param {Event} event
    * @returns {void}
    */
-  handleVolume(e) {
-    if (e.type != "input") return;
-    const target = /** @type {HTMLInputElement} */ (e.target);
+  handleVolume(event) {
+    if (event.type != "input") return;
+    const target = /** @type {HTMLInputElement} */ (event.target);
     this.audioElem.volume = parseFloat(target.value);
   }
 
@@ -335,33 +337,3 @@ class AudioPlayer {
     href?.setAttribute("href", target);
   }
 }
-
-const player = new AudioPlayer("player-container");
-player.audioElem.src = "./tracks/01_Klax_Lucid_2018.mp3";
-
-let index = 0, trackIndex = 0;
-document.getElementById("title-changer")?.addEventListener("click", () => {
-  if (1 == (index++ % 2)) {
-    player.setDisplayText("TODO: Manipulating display should be handled by a setDisplay method which updates CSS variables for animation scrolling");
-  } else {
-    player.setDisplayText("TODO: Manipulating display should be handled b", true);
-  }
-});
-
-const tracks = [
-  "./tracks/01_Klax_Lucid_2018.mp3",
-  "./tracks/02_Klax_feat_Charli_Brix_Become_2018.mp3",
-  "./tracks/03_Klax_Boogieboard_2018.mp3",
-  "./tracks/04_Klax_Regulus_2018.mp3",
-  "./tracks/05_Klax_Phased_Out_2018.mp3",
-  "./tracks/05_Klax_Seven_Dials_2018.mp3",
-  "./tracks/Pornhub_Ringtone.m4r",
-  "this will throw an error?!",
-];
-
-player.setNextButtonFunction(() => {
-  const selectedTrack = tracks[(player.isRandom ? Math.floor(Math.random() * tracks.length) : ++trackIndex) % tracks.length];
-  player.play(selectedTrack);
-  player.setDisplayText(selectedTrack.split("/")[2].split(".")[0]);
-  player.setDisplayHref(`/#content${Math.ceil(Math.random() * 4)}`);
-});

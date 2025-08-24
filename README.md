@@ -1,13 +1,23 @@
-# FCPlayer: Custom Wrapper for HTMLAudioElement
+# FCLBPlayer: Custom Wrapper for HTMLAudioElement
 
-The default HTMLAudioElement is just fine for playing music but
-has absolutely no APIs for handling multiple tracks. FCPlayer
-is a wrapper that minimally extends HTMLAudioElement by adding
-4 buttons ("next", "random", "auto", "download"), and a text display.
+The default HTMLAudioElement is just fine for playing music but has absolutely no APIs for handling multiple tracks. FCLBPlayer is a wrapper that minimally extends HTMLAudioElement by adding 4 buttons ("next", "random", "auto", "download"), and a text display.
+
+Current Deployment Steps:
+1) Place CSS in the appropriate place for your project.
+2) Put the `div#player-container` element in the appropriate place on your project.
+3) Rename `script.js` and import `FCLBPlayer`.
+4) Call `const fclbplayer = new FCLBPlayer("player-container")`.
+
+### Roadmap
+- Enhance `.play` api, integrating `.setDisplayText` and `.setDisplayHref`.
+- Create single file deployment.
+- Play lists & play next/last feature
+- Make FCLBPlayer control panel look better.
+- ✨ Spectrum analyzer!
 
 ### Properties
 `mainElement: HTMLDivElement`
-- Top level element for FCPlayer
+- Top level element for FCLBPlayer
 
 `audioElem: HTMLAudioElement`
 - HTML audio element
@@ -23,14 +33,6 @@ is a wrapper that minimally extends HTMLAudioElement by adding
 
 `isAuto: boolean`
 - Autoplay state
-
-`currentTime: HTMLSpanElement`
-
-`duration: HTMLSpanElement`
-
-`scrubber: HTMLInputElement`
-
-`volumeSlider: HTMLInputElement`
 
 ### Methods
 `setUIState(playerState: "playing" | "paused"): void {}`
@@ -57,10 +59,10 @@ is a wrapper that minimally extends HTMLAudioElement by adding
 `scrubPlay(void): void {}`
 - Starts play without mainpulating .isPlaying
 
-`handleScrub(e: Event): void {}`
+`handleScrub(event: Event): void {}`
 - Binds scrubber input to audio elements current time
 
-`handleVolume(e: Event): void {}`
+`handleVolume(event: Event): void {}`
 - Binds vertical input to audio elements current volume
 
 `setCurrentTime(time: number): void {}`
