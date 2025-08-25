@@ -12,8 +12,8 @@ export class FCLBPlayer {
     //              Property Declarations
     //////////////////////////////////////////////////////////////
     this.mainElement = /** @type {HTMLDivElement} */ (document.getElementById(playerID));
-    this.injectHTML();
-    this.injectCSS();
+    this._injectHTML();
+    this._injectCSS();
     this.audioElem = /** @type {HTMLAudioElement} */ (this.mainElement.querySelector("audio"));
     this.audioElem.volume = 0.15; // Set low because my speakers are default loud
 
@@ -23,26 +23,26 @@ export class FCLBPlayer {
     this.isAuto = false;
 
     // Left side controlls
-    this.buttonPlayPause = this.mainElement.querySelector("#player-play-pause");
-    this.buttonNext = this.mainElement.querySelector("#player-next");
-    this.buttonRandom = this.mainElement.querySelector("#player-random");
-    this.buttonAuto = this.mainElement.querySelector("#player-auto");
+    this.buttonPlayPause = this.mainElement.querySelector("#fclb-player-play-pause");
+    this.buttonNext = this.mainElement.querySelector("#fclb-player-next");
+    this.buttonRandom = this.mainElement.querySelector("#fclb-player-random");
+    this.buttonAuto = this.mainElement.querySelector("#fclb-player-auto");
 
     // Central controlls & display
-    this.display = /** @type {HTMLSpanElement} */ (this.mainElement.querySelector("#player-title span"));
-    this.currentTime = /** @type {HTMLSpanElement} */ (this.mainElement.querySelector("#player-current-time"));
-    this.duration = /** @type {HTMLSpanElement} */ (this.mainElement.querySelector("#player-duration"));
-    this.scrubber = /** @type {HTMLInputElement} */ (this.mainElement.querySelector("#player-scrubber"));
-    this.volumeSlider = /** @type {HTMLInputElement} */ (this.mainElement.querySelector("#player-volume"));
+    this.display = /** @type {HTMLSpanElement} */ (this.mainElement.querySelector("#fclb-player-title span"));
+    this.currentTime = /** @type {HTMLSpanElement} */ (this.mainElement.querySelector("#fclb-player-current-time"));
+    this.duration = /** @type {HTMLSpanElement} */ (this.mainElement.querySelector("#fclb-player-duration"));
+    this.scrubber = /** @type {HTMLInputElement} */ (this.mainElement.querySelector("#fclb-player-scrubber"));
+    this.volumeSlider = /** @type {HTMLInputElement} */ (this.mainElement.querySelector("#fclb-player-volume"));
 
     // Right side controlls
-    this.downloadButton = /** @type {HTMLAnchorElement} */ (this.mainElement.querySelector("#player-download"));
+    this.downloadButton = /** @type {HTMLAnchorElement} */ (this.mainElement.querySelector("#fclb-player-download"));
 
 
     //////////////////////////////////////////////////////////////
     //              Bindings
     //////////////////////////////////////////////////////////////
-    this.injectHTML = this.injectHTML.bind(this);
+    this.injectHTML = this._injectHTML.bind(this);
     this.play = this.play.bind(this);
     this.pause = this.pause.bind(this);
     this.togglePlay = this.togglePlay.bind(this);
@@ -54,6 +54,7 @@ export class FCLBPlayer {
     this.scrubPause = this.scrubPause.bind(this);
     this.setUIState = this.setUIState.bind(this);
     this.getDuration = this.getDuration.bind(this);
+    this.preloadTrack = this.preloadTrack.bind(this);
     this.setDisplayText = this.setDisplayText.bind(this);
     this.setDisplayHref = this.setDisplayHref.bind(this);
     this.getCurrentTime = this.getCurrentTime.bind(this);
@@ -113,6 +114,12 @@ export class FCLBPlayer {
       this.scrubber.value = "0";
       console.error(err);
     });
+    navigator.mediaSession.setActionHandler("play", () => {
+      this.play();
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      this.pause();
+    });
   }
 
   //////////////////////////////////////////////////////////////
@@ -124,26 +131,41 @@ export class FCLBPlayer {
    * @returns {void}
    */
   setUIState(playerState) {
-    const playIcon = this.buttonPlayPause?.querySelector("#player-play-icon");
-    const pauseIcon = this.buttonPlayPause?.querySelector("#player-pause-icon");
+    const playIcon = this.buttonPlayPause?.querySelector("#fclb-player-play-icon");
+    const pauseIcon = this.buttonPlayPause?.querySelector("#fclb-player-pause-icon");
     if ("playing" == playerState) {
-      playIcon?.classList.replace("selected", "unselected");
-      pauseIcon?.classList.replace("unselected", "selected");
+      playIcon?.classList.replace("fclb-selected", "fclb-unselected");
+      pauseIcon?.classList.replace("fclb-unselected", "fclb-selected");
     } else if ("paused" == playerState) {
-      playIcon?.classList.replace("unselected", "selected");
-      pauseIcon?.classList.replace("selected", "unselected");
+      playIcon?.classList.replace("fclb-unselected", "fclb-selected");
+      pauseIcon?.classList.replace("fclb-selected", "fclb-unselected");
     }
   }
 
   /**
    * 1) If trackSrc passed, sets audio src to arg
    * 2) Calls play method on autio element
-   * @param {string | null} trackSrc
+   * @param {string | PlayObject | null} playObject
    * @returns {void}
    */
-  play(trackSrc = null) {
+  play(playObject = null) {
     // Load track then play
-    if (trackSrc) this.audioElem.src = trackSrc;
+    if ("string" == typeof playObject) {
+      this.audioElem.src = playObject;
+    } else if ("object" == typeof playObject) {
+      if (playObject?.src) this.audioElem.src = playObject.src;
+      if (playObject?.display) this.setDisplayText(playObject.display);
+      if (playObject?.href) this.setDisplayHref(playObject.href);
+    }
+
+    /** @type {string} display */
+    let display;
+
+    if ("string" == typeof playObject) {
+      display = playObject
+    } else {
+      display = playObject?.src ?? "null";
+    }
 
     this.audioElem
       .play()
@@ -158,8 +180,8 @@ export class FCLBPlayer {
         this.audioElem.removeAttribute("src");
         this.setCurrentTime(0);
         this.duration.innerText = this.secondsToTimeString(0);
-        this.setDisplayText(`404 - Could not find track: ${trackSrc}`, true);
-        console.error(`Could not play track, track requested: ${trackSrc}`, err);
+        this.setDisplayText(`404 - Could not find track: ${display}`, true);
+        console.error(`Could not play track, track requested: ${display}`, err);
       });
   }
 
@@ -190,7 +212,7 @@ export class FCLBPlayer {
    */
   toggleRandom() {
     this.isRandom = !this.isRandom;
-    const element = /** @type {SVGAElement} */ (this.mainElement.querySelector("#player-random svg"));
+    const element = /** @type {SVGAElement} */ (this.mainElement.querySelector("#fclb-player-random svg"));
     if (this.isRandom) {
       element.setAttribute("fill", "dodgerblue");
     } else {
@@ -203,7 +225,7 @@ export class FCLBPlayer {
    */
   toggleAuto() {
     this.isAuto = !this.isAuto;
-    const element = /** @type {SVGAElement} */ (this.mainElement.querySelector("#player-auto svg"));
+    const element = /** @type {SVGAElement} */ (this.mainElement.querySelector("#fclb-player-auto svg"));
     if (this.isAuto) {
       element.setAttribute("fill", "dodgerblue");
     } else {
@@ -316,12 +338,12 @@ export class FCLBPlayer {
    * @param {boolean} isError
    */
   setDisplayText(displayText, isError = false) {
-    const container = /** @type {HTMLDivElement} */ (document.getElementById("player-title"));
+    const container = /** @type {HTMLDivElement} */ (document.getElementById("fclb-player-title"));
     this.display.innerHTML = isError ? `<span style="color: red">${displayText}</span>` : displayText;
     const overflow = this.display.scrollWidth - container.clientWidth;
     if (overflow > 0) {
       this.display.style.setProperty("--scroll-distance", `-${overflow}px`);
-      this.display.style.animation = "scroll-dynamic 12s linear infinite alternate";
+      this.display.style.animation = "fclb-scroll-dynamic 12s linear infinite alternate";
     } else {
       this.display.style.removeProperty("animation");
     }
@@ -332,7 +354,7 @@ export class FCLBPlayer {
    * @param {string | null} target
    */
   setDisplayHref(target = null) {
-    const href = this.mainElement.querySelector("#player-title a");
+    const href = this.mainElement.querySelector("#fclb-player-title a");
     if (null == target) {
       href?.removeAttribute("href");
       return;
@@ -341,41 +363,52 @@ export class FCLBPlayer {
   }
 
   /**
+   * Loads track into player
+   * @param {PlayObject} targetData
+   * @returns {void}
+   */
+  preloadTrack(targetData) {
+    this.audioElem.src = targetData.src;
+    this.setDisplayText(targetData.display);
+    this.setDisplayHref(targetData.href);
+  }
+
+  /**
    * Injects CSS into document
    * @returns {void}
    */
-  injectCSS() {
+  _injectCSS() {
     const style = document.createElement("style");
     style.textContent = `
-      .selected {
+      .fclb-selected {
         display: block;
       }
-      .unselected {
+      .fclb-unselected {
         display: none;
       }
-      .td-none {
+      .fclb-td-none {
         text-decoration: none;
         color: black;
         cursor: pointer;
       }
-      #player-container {
+      #fclb-player-container {
         font-family: monospace;
       }
-      #player-scrubber-container {
+      #fclb-player-scrubber-container {
         display: flex;
         flex-direction: row;
         gap: 12px;
       }
-      #player-scrubber {
+      #fclb-player-scrubber {
         width: stretch;
       }
-      #player-interface {
+      #fclb-player-interface {
         display: flex;
         flex-direction: row;
         justify-content: start;
         align-items: center;
       }
-      #player-display-container-1 {
+      #fclb-player-display-container-1 {
         border: 1px solid black;
         border-left: none;
         border-right: none;
@@ -385,7 +418,7 @@ export class FCLBPlayer {
         justify-content: space-between;
         align-items: center;
       }
-      #player-display-container {
+      #fclb-player-display-container {
         display: flex;
         width: 60vw;
         min-width: 200px;
@@ -398,7 +431,7 @@ export class FCLBPlayer {
         padding-left: 8px;
         padding-right: 8px;
       }
-      #player-controlls-container {
+      #fclb-player-controlls-container {
         border: 1px black solid;
         border-right: 1px black dotted;
         border-radius: 12px 0 0 12px ;
@@ -409,7 +442,7 @@ export class FCLBPlayer {
         justify-content: space-evenly;
         align-items: center;
       }
-      #player-tail {
+      #fclb-player-tail {
         border: 1px black solid;
         border-left: 1px black dotted;
         border-radius: 0 12px 12px 0;
@@ -420,35 +453,35 @@ export class FCLBPlayer {
         justify-content: center;
         align-items: center;
       }
-      #player-controlls-container>div {
+      #fclb-player-controlls-container>div {
         display: flex;
         flex-direction: row;
         justify-content: center;
         align-items: center;
         gap: 16px;
       }
-      #player-controlls-container :first-child {
+      #fclb-player-controlls-container :first-child {
         margin-top: 1px;
       }
-      #player-volume {
+      #fclb-player-volume {
         height: 60px;
         writing-mode: vertical-lr;
         direction: rtl;
       }
-      #player-title {
+      #fclb-player-title {
         width: auto;
         align-self: left;
         overflow-x: clip;
         text-wrap: nowrap;
       }
-      #player-title span {
+      #fclb-player-title span {
         display: inline-block;
       }
-      #player-controlls-container #player-auto svg {
+      #fclb-player-controlls-container #fclb-player-auto svg {
         vertical-align: 4px;
       }
 
-      @keyframes scroll-dynamic {
+      @keyframes fclb-scroll-dynamic {
         0% {
           transform: translateX(0);
         }
@@ -473,29 +506,29 @@ export class FCLBPlayer {
    * Injects HTML into mainElement
    * @returns {void}
    */
-  injectHTML() {
+  _injectHTML() {
     this.mainElement.innerHTML = `
-    <div id="player-container">
-      <audio id="player-audio-element" hidden></audio>
-      <div id="player-interface">
-        <div id="player-controlls-container">
+    <div id="fclb-player-container">
+      <audio id="fclb-player-audio-element" hidden></audio>
+      <div id="fclb-player-interface">
+        <div id="fclb-player-controlls-container">
           <div>
-            <div id="player-play-pause" title="Play/Pause">
-              <a class="td-none">
-                <div id="player-play-icon" class="selected">
+            <div id="fclb-player-play-pause" title="Play/Pause">
+              <a class="fclb-td-none">
+                <div id="fclb-player-play-icon" class="fclb-selected">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-play-fill" viewBox="0 0 16 16">
                     <path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/>
                   </svg>
                 </div>
-                <div id="player-pause-icon" class="unselected">
+                <div id="fclb-player-pause-icon" class="fclb-unselected">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-pause-fill" viewBox="0 0 16 16">
                     <path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5m5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5"/>
                   </svg>
                 </div>
               </a>
             </div>
-            <div id="player-next" title="Play Next">
-              <a class="td-none">
+            <div id="fclb-player-next" title="Play Next">
+              <a class="fclb-td-none">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-skip-forward-fill" viewBox="0 0 16 16">
                   <path d="M15.5 3.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V8.753l-6.267 3.636c-.54.313-1.233-.066-1.233-.697v-2.94l-6.267 3.636C.693 12.703 0 12.324 0 11.693V4.308c0-.63.693-1.01 1.233-.696L7.5 7.248v-2.94c0-.63.693-1.01 1.233-.696L15 7.248V4a.5.5 0 0 1 .5-.5"/>
                 </svg>
@@ -503,22 +536,22 @@ export class FCLBPlayer {
             </div>
           </div>
           <div>
-            <div id="player-random" title="Auto Play Random">
-              <a class="td-none">
+            <div id="fclb-player-random" title="Auto Play Random">
+              <a class="fclb-td-none">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="grey" class="bi bi-shuffle" viewBox="0 0 16 16">
                   <path fill-rule="evenodd" d="M0 3.5A.5.5 0 0 1 .5 3H1c2.202 0 3.827 1.24 4.874 2.418.49.552.865 1.102 1.126 1.532.26-.43.636-.98 1.126-1.532C9.173 4.24 10.798 3 13 3v1c-1.798 0-3.173 1.01-4.126 2.082A9.6 9.6 0 0 0 7.556 8a9.6 9.6 0 0 0 1.317 1.918C9.828 10.99 11.204 12 13 12v1c-2.202 0-3.827-1.24-4.874-2.418A10.6 10.6 0 0 1 7 9.05c-.26.43-.636.98-1.126 1.532C4.827 11.76 3.202 13 1 13H.5a.5.5 0 0 1 0-1H1c1.798 0 3.173-1.01 4.126-2.082A9.6 9.6 0 0 0 6.444 8a9.6 9.6 0 0 0-1.317-1.918C4.172 5.01 2.796 4 1 4H.5a.5.5 0 0 1-.5-.5"/>
                   <path d="M13 5.466V1.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384l-2.36 1.966a.25.25 0 0 1-.41-.192m0 9v-3.932a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384l-2.36 1.966a.25.25 0 0 1-.41-.192"/>
                 </svg>
               </a>
             </div>
-            <div id="player-auto" title="Auto Play Next/Random">
-              <a class="td-none">
-                <div class="selected">
+            <div id="fclb-player-auto" title="Auto Play Next/Random">
+              <a class="fclb-td-none">
+                <div class="fclb-selected">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="grey" class="bi bi-forward" viewBox="0 0 16 16">
                     <path d="M9.502 5.513a.144.144 0 0 0-.202.134V6.65a.5.5 0 0 1-.5.5H2.5v2.9h6.3a.5.5 0 0 1 .5.5v1.003c0 .108.11.176.202.134l3.984-2.933.042-.028a.147.147 0 0 0 0-.252l-.042-.028zM8.3 5.647a1.144 1.144 0 0 1 1.767-.96l3.994 2.94a1.147 1.147 0 0 1 0 1.946l-3.994 2.94a1.144 1.144 0 0 1-1.767-.96v-.503H2a.5.5 0 0 1-.5-.5v-3.9a.5.5 0 0 1 .5-.5h6.3z"/>
                   </svg>
                 </div>
-                <div class="unselected" hidden>
+                <div class="fclb-unselected" hidden>
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-forward-fill" viewBox="0 0 16 16">
                     <path d="m9.77 12.11 4.012-2.953a.647.647 0 0 0 0-1.114L9.771 5.09a.644.644 0 0 0-.971.557V6.65H2v3.9h6.8v1.003c0 .505.545.808.97.557"/>
                   </svg>
@@ -527,22 +560,22 @@ export class FCLBPlayer {
             </div>
           </div>
         </div>
-        <div id="player-display-container-1">
-          <div id="player-display-container">
-            <div id="player-title">
-              <a class="td-none"><span><span style="color:dodgerblue;">Click a track to play!</span></span></a>
+        <div id="fclb-player-display-container-1">
+          <div id="fclb-player-display-container">
+            <div id="fclb-player-title">
+              <a class="fclb-td-none"><span><span style="color:dodgerblue;">Click a track to play!</span></span></a>
             </div>
-            <div id="player-scrubber-container">
-              <span id="player-current-time">0:00</span>
-              <input title="Track Scrubber" id="player-scrubber" type="range" min="0" max="1" step="any" value="0"></input>
-              <span id="player-duration">0:00</span>
+            <div id="fclb-player-scrubber-container">
+              <span id="fclb-player-current-time">0:00</span>
+              <input title="Track Scrubber" id="fclb-player-scrubber" type="range" min="0" max="1" step="any" value="0"></input>
+              <span id="fclb-player-duration">0:00</span>
             </div>
           </div>
-          <input title="Volume" id="player-volume" type="range" min="0" max="1" step="any" value="0"></input>
+          <input title="Volume" id="fclb-player-volume" type="range" min="0" max="1" step="any" value="0"></input>
         </div>
-        <div id="player-tail">
+        <div id="fclb-player-tail">
           <div title="Download">
-            <a id="player-download" download class="td-none">
+            <a id="fclb-player-download" download class="fclb-td-none">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
                 <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
                 <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
@@ -555,3 +588,10 @@ export class FCLBPlayer {
     `;
   }
 }
+
+/**
+ * @typedef PlayObject
+ * @property {string} src
+ * @property {string} display
+ * @property {string} href
+ */

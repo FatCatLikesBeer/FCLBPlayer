@@ -9,11 +9,19 @@ Current Deployment Steps:
 4) Call `const fclbplayer = new FCLBPlayer("player-container")`.
 
 ### Roadmap
-- Enhance `.play` api, integrating `.setDisplayText` and `.setDisplayHref`.
-- Create single file deployment.
 - Play lists & play next/last feature
 - Make FCLBPlayer control panel look better.
 - ✨ Spectrum analyzer!
+
+### Types
+
+```
+type PlayObject {
+  src: string;
+  href: string;
+  display: string;
+}
+```
 
 ### Properties
 `mainElement: HTMLDivElement`
@@ -38,7 +46,7 @@ Current Deployment Steps:
 `setUIState(playerState: "playing" | "paused"): void {}`
 - Sets UI buttons to state
 
-`play(trackSrc = null): void {}`
+`play(PlayObject | string | null): void {}`
 - Sets trackSrc to .audioElem src, then play's .audioElem
 
 `pause(void): void {}`
