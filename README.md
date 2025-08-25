@@ -12,6 +12,7 @@ Current Deployment Steps:
 - Play lists & play next/last feature
 - Make FCLBPlayer control panel look better.
 - ✨ Spectrum analyzer!
+- HTMLAudioElement -> Web Audio API?
 
 ### Types
 
