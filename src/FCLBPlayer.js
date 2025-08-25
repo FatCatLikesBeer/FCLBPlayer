@@ -1,9 +1,8 @@
-"use strict";
 /**
  * FCLBPlayer
  * @param {string} playerID ID string of HTMLAudioElement
  */
-export class FCLBPlayer {
+export default class FCLBPlayer {
   /**
    * @param {string} playerID
    */
@@ -53,6 +52,7 @@ export class FCLBPlayer {
     this.scrubPlay = this.scrubPlay.bind(this);
     this.scrubPause = this.scrubPause.bind(this);
     this.setUIState = this.setUIState.bind(this);
+    this.getHref = this.getHref.bind(this);
     this.getDuration = this.getDuration.bind(this);
     this.preloadTrack = this.preloadTrack.bind(this);
     this.setDisplayText = this.setDisplayText.bind(this);
@@ -371,6 +371,15 @@ export class FCLBPlayer {
     this.audioElem.src = targetData.src;
     this.setDisplayText(targetData.display);
     this.setDisplayHref(targetData.href);
+  }
+
+  /**
+   * Returns the href of display text
+   * @returns {string | null | undefined}
+   */
+  getHref() {
+    const result = /** @type {HTMLAnchorElement} */ (document.querySelector("#fclb-player-title a"));
+    return result.getAttribute("href");
   }
 
   /**
