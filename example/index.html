@@ -12,23 +12,111 @@
         margin-top: 2rem;
         font-family: monospace;
       }
+      .track {
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
     <div id="fclbplayer"></div>
     <div id="tracks">
-      stuff
     </div>
   </body>
   <script type="module">
-  import {FCLBPlayer} from "./FCLBPlayer.js";
+  import FCLBPlayer from "./FCLBPlayer.js";
+
+  // init FCLBPlayer
   const player = new FCLBPlayer("fclbplayer");
 
+  // Insert content to document/view
+  [
+    {
+      src: "./tracks/01_Klax_Lucid_2018.mp3",
+      display: "1 Klax - Lucid (2018)",
+      href: genHref()
+    },
+    {
+      src: "./tracks/02_Klax_feat_Charli_Brix_Become_2018.mp3",
+      display: "2 Klax - feat. Charli Brix Become (2018)",
+      href: genHref()
+    },
+    {
+      src: "./tracks/throw an error?",
+      display: "This should thorw an error",
+      href: genHref()
+    },
+    {
+      src: "./tracks/03_Klax_Boogieboard_2018.mp3",
+      display: "3 Klax - Boogieboard (2018)",
+      href: genHref()
+    },
+    {
+      src: "./tracks/04_Klax_Regulus_2018.mp3",
+      display: "4 Klax - Regulus (2018)",
+      href: genHref()
+    },
+    {
+      src: "./tracks/05_Klax_Phased_Out_2018.mp3",
+      display: "5 Klax - Phased Out (2018)",
+      href: genHref()
+    },
+    {
+      src: "./tracks/05_Klax_Seven_Dials_2018.mp3",
+      display: "5 Klax - Seven Dials (2018)",
+      href: genHref()
+    },
+  ]
+    .forEach(elem => {
+      const trackElem = document.createElement("p");
+      trackElem.id = elem.href
+      trackElem.classList.add("track");
+      trackElem.dataset.location = elem.src;
+      trackElem.innerText = elem.display;
+      tracks.appendChild(trackElem);
+    });
+
+  // Preload Player
+  const firstTrack = document.querySelector(".track");
   player.preloadTrack({
-    src: "./tracks/01_Klax_Lucid_2018.mp3",
-    display: "Kalx - Lucid",
-    href: "slkdfjowieurlskdjf",
+    src: firstTrack.dataset.location,
+    display: firstTrack.textContent,
+    href: firstTrack.id
   });
 
+  // Define page interaction to call .play method
+  tracks.addEventListener("click", (e) => {
+    const track = e.target.closest(".track");
+    if (!track) return;
+    player.play({
+      src: track.dataset.location,
+      display: track.textContent,
+      href: track.id
+    });
+  });
+
+  // Define next button, also using .isRandom
+  player.setNextButtonFunction(() => {
+    const allTracks = tracks.querySelectorAll(".track");
+    const nextTrack = tracks.querySelector(`#${player.getHref()}`).nextElementSibling;
+    const randomTrack = allTracks[Math.floor(Math.random() * allTracks.length)];
+    const selectedTrack = player.isRandom ? randomTrack : nextTrack;
+    const playObject = {
+      src: selectedTrack.dataset.location,
+      display: selectedTrack.textContent,
+      href: selectedTrack.id,
+    }
+    player.play(playObject);
+  });
+
+  function genHref() {
+    // let letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    // 👆🏽🙅🏽‍♂️ naaaaahhhhhhhhhh
+    let letters = Array.from({ length: 26 }, (_, i) => String.fromCharCode("A".charCodeAt(0) + i));
+    letters.push(...letters.map(e => e.toLowerCase()));
+
+    return Array.from({length: 12}, () =>
+      letters[Math.floor(Math.random() * letters.length)]
+    ).toString().replaceAll(",", "");
+  }
   </script>
 </html>
