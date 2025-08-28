@@ -11,8 +11,8 @@ export default class FCLBPlayer {
     //              Property Declarations
     //////////////////////////////////////////////////////////////
     this.mainElement = /** @type {HTMLDivElement} */ (document.getElementById(playerID));
-    this._injectHTML();
-    this._injectCSS();
+    this.#injectHTML();
+    this.#injectCSS();
     this.audioElem = /** @type {HTMLAudioElement} */ (this.mainElement.querySelector("audio"));
     this.audioElem.volume = 0.15; // Set low because my speakers are default loud
 
@@ -40,7 +40,7 @@ export default class FCLBPlayer {
     //////////////////////////////////////////////////////////////
     //              Bindings
     //////////////////////////////////////////////////////////////
-    this.injectHTML = this._injectHTML.bind(this);
+    this.injectHTML = this.#injectHTML.bind(this);
     this.play = this.play.bind(this);
     this.pause = this.pause.bind(this);
     this.togglePlay = this.togglePlay.bind(this);
@@ -385,7 +385,7 @@ export default class FCLBPlayer {
    * Injects CSS into document
    * @returns {void}
    */
-  _injectCSS() {
+  #injectCSS() {
     const style = document.createElement("style");
     style.textContent = `
       .fclb-selected {
@@ -514,7 +514,7 @@ export default class FCLBPlayer {
    * Injects HTML into mainElement
    * @returns {void}
    */
-  _injectHTML() {
+  #injectHTML() {
     this.mainElement.innerHTML = `
     <div id="fclb-player-container">
       <audio id="fclb-player-audio-element" hidden></audio>
@@ -604,6 +604,8 @@ export default class FCLBPlayer {
  * @property {string} href
  */
 
+// TODO: Throw error if trying to create more than FCLBPlayer instance.
+// TODO: make use of private methods/properties
 // TODO: Organize Setter/Getter functions
 // TODO: Create setters/getters for Display, href, and src
 // TODO: Get rid of publicly accessable properties like isRandom and isAuto
