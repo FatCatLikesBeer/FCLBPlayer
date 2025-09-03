@@ -1,4 +1,6 @@
 # FCLBPlayer: Custom Wrapper for `HTMLAudioElement`
+<img width="696" height="92" alt="FCLBPlayer" src="https://github.com/user-attachments/assets/1683e861-74f7-41f6-a8cb-1f854b2a15ce" />
+
 
 The default `HTMLAudioElement` is just fine for playing music but has absolutely no APIs for handling multiple tracks. FCLBPlayer is a wrapper that minimally extends `HTMLAudioElement` by adding 4 buttons ("next", "random", "auto", "download"), and a scrolling text display that links to other page elements via URL hash.
 
