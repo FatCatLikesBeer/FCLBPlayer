@@ -42,7 +42,7 @@
     },
     {
       src: "./tracks/throw an error?",
-      display: "This should thorw an error",
+      display: "This should throw an error",
       href: genHref()
     },
     {
@@ -65,8 +65,29 @@
       display: "5 Klax - Seven Dials (2018)",
       href: genHref()
     },
+    {
+      src: "./tracks/03_Kennedy_-_Karate.mp3",
+      display: "Kennedy - Karate",
+      href: genHref()
+    },
+    {
+      src: "./tracks/07_Dabeull_-_Chocolate_Vibe.mp3",
+      display: "Dabeull - Chocolate Vibe",
+      href: genHref()
+    },
+    {
+      src: "./tracks/23_Overwatch_-_Summertime.mp3",
+      display: "Stephanie Mabey (Overwatch) - Summertime",
+      href: genHref()
+    },
+    {
+      src: "./tracks/Magic_Flowers_-_Sing_It_Back.mp3",
+      display: "Magic Flowers - Sing it Back",
+      href: genHref()
+    },
   ]
     .forEach(elem => {
+      // Create elements
       const trackElem = document.createElement("p");
       trackElem.id = elem.href
       trackElem.classList.add("track");
@@ -83,7 +104,7 @@
     href: firstTrack.id
   });
 
-  // Define page interaction to call .play method
+  // Define playlist behavior
   tracks.addEventListener("click", (e) => {
     const track = e.target.closest(".track");
     if (!track) return;
@@ -120,4 +141,5 @@
     ).toString().replaceAll(",", "");
   }
   </script>
+  <script src="script.js"></script>
 </html>

@@ -11,7 +11,7 @@ Current Deployment Steps:
 
 ### Roadmap
 - Consolidate and organize public API
-- Play lists & play next/last feature
+- Builtin or companion
 - Make FCLBPlayer control panel look better.
 - ✨ Spectrum analyzer!
 - HTMLAudioElement -> Web Audio API?
